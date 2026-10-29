@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">Buttonless</string>
+    <string name="volume_tile_label">Volume</string>
+    <string name="volume_tile_subtitle">Adjust audio</string>
+
+    <string name="dashboard_title">Buttonless Volume</string>
+    <string name="dashboard_subtitle">Control system volume directly from Quick Settings without physical buttons.</string>
+
+    <string name="action_add_tile">Add Tile to Quick Settings</string>
+    <string name="action_test_panel">Test Volume Floating Panel</string>
+
+    <string name="tile_added_success">Quick Setting Tile added successfully!</string>
+    <string name="tile_already_added">The tile is already added to your Quick Settings.</string>
+    <string name="tile_add_not_supported">Direct tile addition is supported on Android 13+. Follow manual steps below.</string>
+
+    <string name="volume_card_title">Active Media Volume</string>
+    <string name="volume_level_format">Level: %1$d / %2$d</string>
+
+    <string name="how_to_use_title">Setup &amp; Usage Instructions</string>
+    <string name="android_13_instructions_title">Android 13 and Newer</string>
+    <string name="android_13_instructions_desc">Tap the "Add Tile to Quick Settings" button above, then confirm the prompt.</string>
+    <string name="below_android_13_instructions_title">Android 12 and Below (Manual Setup)</string>
+    <string name="instruction_step_1">1. Swipe down twice from the top of your screen to fully expand Quick Settings.</string>
+    <string name="instruction_step_2">2. Tap the Edit button (Pencil or "Edit" icon).</string>
+    <string name="instruction_step_3">3. Scroll down through available tiles to find "Volume" (Buttonless).</string>
+    <string name="instruction_step_4">4. Touch and hold the "Volume" tile, then drag it up into your active tiles.</string>
+    <string name="instruction_step_5">5. Tap the back button to save. Now tap the tile anytime to close the shade and open the floating volume panel!</string>
 </resources>

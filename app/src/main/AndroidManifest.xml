@@ -23,6 +23,27 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Transparent trampoline activity for Quick Settings tile volume trigger -->
+        <activity
+            android:name=".ui.VolumeTriggerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Buttonless.Transparent" />
+
+        <!-- Quick Settings Volume Tile Service -->
+        <service
+            android:name=".service.VolumeTileService"
+            android:exported="true"
+            android:icon="@drawable/round_volume_up_24"
+            android:label="@string/volume_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>
