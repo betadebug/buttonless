@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,6 +13,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Buttonless">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -22,9 +25,14 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- App Shortcuts -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- Transparent trampoline activity for Quick Settings tile volume trigger -->
+        <!-- Transparent trampoline activity for Quick Settings tile and Shortcut volume trigger -->
         <activity
             android:name=".ui.VolumeTriggerActivity"
             android:excludeFromRecents="true"
@@ -32,6 +40,32 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@style/Theme.Buttonless.Transparent" />
+
+        <!-- Transparent trampoline activity for Shortcut media mute toggle -->
+        <activity
+            android:name=".ui.MuteToggleActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Buttonless.Transparent" />
+
+        <!-- 2x1 Home Screen Widget Provider -->
+        <receiver
+            android:name=".widget.VolumeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.media.VOLUME_CHANGED_ACTION" />
+                <action android:name="android.media.STREAM_MUTE_CHANGED_ACTION" />
+                <action android:name="android.media.RINGER_MODE_CHANGED" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_volume_info" />
+        </receiver>
 
         <!-- Quick Settings Volume Tile Service -->
         <service

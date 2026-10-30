@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1x1 Home Screen Widget Colors for Dark Theme -->
+    <color name="widget_background">#4F378B</color>
+    <color name="widget_icon_tint">#EADDFF</color>
+    <color name="widget_text_color">#EADDFF</color>
+    <color name="widget_stroke_color">#33EADDFF</color>
+</resources>

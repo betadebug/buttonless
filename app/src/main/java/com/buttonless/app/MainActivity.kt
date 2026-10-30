@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,12 +26,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,11 +45,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.buttonless.app.data.model.AudioStreamType
+import com.buttonless.app.data.model.RingerMode
 import com.buttonless.app.data.repository.SystemVolumeRepository
+import com.buttonless.app.haptics.SystemHapticsManager
 import com.buttonless.app.service.VolumeTileService
+import com.buttonless.app.ui.components.RingerModeSelector
+import com.buttonless.app.ui.components.StreamVolumeSlider
 import com.buttonless.app.ui.theme.ButtonlessTheme
 import com.buttonless.app.ui.viewmodel.MainUiState
 import com.buttonless.app.ui.viewmodel.MainViewModel
+import com.buttonless.app.widget.VolumeWidgetProvider
 
 /**
  * Main Activity serving as the View layer in the MVVM architecture.
@@ -61,8 +68,12 @@ class MainActivity : ComponentActivity() {
         SystemVolumeRepository(applicationContext)
     }
 
+    private val hapticsManager by lazy {
+        SystemHapticsManager(applicationContext)
+    }
+
     private val viewModel: MainViewModel by viewModels {
-        MainViewModel.provideFactory(volumeRepository)
+        MainViewModel.provideFactory(volumeRepository, hapticsManager)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,7 +99,17 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     MainScreen(
                         uiState = uiState,
-                        onTestVolume = { viewModel.triggerVolumePanel() },
+                        onVolumeChange = { stream, vol ->
+                            viewModel.onVolumeChange(stream, vol)
+                            VolumeWidgetProvider.updateAllWidgets(applicationContext)
+                        },
+                        onToggleMute = { stream ->
+                            viewModel.onToggleMute(stream)
+                            VolumeWidgetProvider.updateAllWidgets(applicationContext)
+                        },
+                        onRingerModeSelected = { mode -> viewModel.onRingerModeSelected(mode) },
+                        onToggleHaptics = { viewModel.toggleHaptics() },
+                        onOpenVolumePanel = { viewModel.triggerVolumePanel() },
                         onRequestAddTile = { requestAddQuickSettingTile() },
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -99,7 +120,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.refreshVolumeState()
+        viewModel.refreshState()
     }
 
     private fun requestAddQuickSettingTile() {
@@ -121,7 +142,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(
     uiState: MainUiState,
-    onTestVolume: () -> Unit,
+    onVolumeChange: (AudioStreamType, Int) -> Unit,
+    onToggleMute: (AudioStreamType) -> Unit,
+    onRingerModeSelected: (RingerMode) -> Unit,
+    onToggleHaptics: () -> Unit,
+    onOpenVolumePanel: () -> Unit,
     onRequestAddTile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -132,7 +157,7 @@ fun MainScreen(
             .fillMaxSize()
             .verticalScroll(scrollState)
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // App Header
         Row(
@@ -160,7 +185,7 @@ fun MainScreen(
             }
         }
 
-        // Active Volume Card
+        // Multi-Stream Volume Card
         ElevatedCard(
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
@@ -168,29 +193,70 @@ fun MainScreen(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = stringResource(id = R.string.volume_card_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                val progress = if (uiState.maxMediaVolume > 0) {
-                    (uiState.mediaVolume.toFloat() / uiState.maxMediaVolume.toFloat()).coerceIn(0f, 1f)
-                } else 0f
+                Spacer(modifier = Modifier.height(10.dp))
 
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
+                uiState.streams.forEachIndexed { index, streamModel ->
+                    StreamVolumeSlider(
+                        streamModel = streamModel,
+                        onVolumeChange = { newVol -> onVolumeChange(streamModel.streamType, newVol) },
+                        onToggleMute = { onToggleMute(streamModel.streamType) }
+                    )
+                    if (index < uiState.streams.size - 1) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // Ringer Mode Card
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                RingerModeSelector(
+                    currentMode = uiState.ringerMode,
+                    onModeSelected = onRingerModeSelected
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(
-                        id = R.string.volume_level_format,
-                        uiState.mediaVolume,
-                        uiState.maxMediaVolume
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        }
+
+        // Haptic Feedback Settings Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(id = R.string.haptics_setting_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(id = R.string.haptics_setting_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Switch(
+                    checked = uiState.isHapticsEnabled,
+                    onCheckedChange = { onToggleHaptics() }
                 )
             }
         }
@@ -216,7 +282,7 @@ fun MainScreen(
             }
 
             FilledTonalButton(
-                onClick = onTestVolume,
+                onClick = onOpenVolumePanel,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(text = stringResource(id = R.string.action_test_panel))

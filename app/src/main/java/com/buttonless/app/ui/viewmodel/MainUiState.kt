@@ -1,11 +1,15 @@
 package com.buttonless.app.ui.viewmodel
 
+import com.buttonless.app.data.model.RingerMode
+import com.buttonless.app.data.model.StreamUiModel
+
 /**
- * UI State for the Main Screen adhering to unidirectional data flow.
+ * Immutable UI State for the Main Screen adhering to unidirectional data flow.
  */
 data class MainUiState(
-    val mediaVolume: Int = 0,
-    val maxMediaVolume: Int = 100,
+    val streams: List<StreamUiModel> = emptyList(),
+    val ringerMode: RingerMode = RingerMode.NORMAL,
     val isAddTileSupported: Boolean = false,
+    val isHapticsEnabled: Boolean = true,
     val userFeedbackMessage: String? = null
 )

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_volume_panel"
+        android:enabled="true"
+        android:icon="@drawable/round_volume_up_24"
+        android:shortcutShortLabel="@string/shortcut_volume_panel_short"
+        android:shortcutLongLabel="@string/shortcut_volume_panel_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.buttonless.app.ui.VolumeTriggerActivity"
+            android:targetPackage="com.buttonless.app" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_mute_toggle"
+        android:enabled="true"
+        android:icon="@drawable/round_volume_off_24"
+        android:shortcutShortLabel="@string/shortcut_mute_media_short"
+        android:shortcutLongLabel="@string/shortcut_mute_media_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.buttonless.app.ui.MuteToggleActivity"
+            android:targetPackage="com.buttonless.app" />
+    </shortcut>
+</shortcuts>

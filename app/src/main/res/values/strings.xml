@@ -2,20 +2,54 @@
     <string name="app_name">Buttonless</string>
     <string name="volume_tile_label">Volume</string>
     <string name="volume_tile_subtitle">Adjust audio</string>
+    <string name="volume_tile_subtitle_muted">Muted</string>
+    <string name="volume_tile_subtitle_format">Media: %1$d%%</string>
 
     <string name="dashboard_title">Buttonless Volume</string>
-    <string name="dashboard_subtitle">Control system volume directly from Quick Settings without physical buttons.</string>
+    <string name="dashboard_subtitle">Control system volume directly from Quick Settings, Widgets, and Shortcuts without physical buttons.</string>
 
     <string name="action_add_tile">Add Tile to Quick Settings</string>
-    <string name="action_test_panel">Test Volume Floating Panel</string>
+    <string name="action_test_panel">Open Volume Floating Panel</string>
 
     <string name="tile_added_success">Quick Setting Tile added successfully!</string>
     <string name="tile_already_added">The tile is already added to your Quick Settings.</string>
     <string name="tile_add_not_supported">Direct tile addition is supported on Android 13+. Follow manual steps below.</string>
 
-    <string name="volume_card_title">Active Media Volume</string>
+    <string name="volume_card_title">Audio Streams</string>
     <string name="volume_level_format">Level: %1$d / %2$d</string>
 
+    <!-- Stream Labels -->
+    <string name="stream_media">Media</string>
+    <string name="stream_ring">Ring</string>
+    <string name="stream_notification">Notifications</string>
+    <string name="stream_alarm">Alarm</string>
+
+    <!-- Ringer Modes -->
+    <string name="ringer_mode_title">Ringer Mode</string>
+    <string name="ringer_mode_normal">Normal</string>
+    <string name="ringer_mode_vibrate">Vibrate</string>
+    <string name="ringer_mode_silent">Silent</string>
+
+    <!-- Shortcuts -->
+    <string name="shortcut_volume_panel_short">Volume</string>
+    <string name="shortcut_volume_panel_long">Open Volume Slider</string>
+    <string name="shortcut_mute_media_short">Mute Media</string>
+    <string name="shortcut_mute_media_long">Toggle Media Mute</string>
+    <string name="media_muted_toast">Media Muted</string>
+    <string name="media_unmuted_toast">Media Unmuted</string>
+
+    <!-- Widget -->
+    <string name="widget_name">Volume Trigger</string>
+    <string name="widget_description">2x1 Quick tap widget showing volume percentage and opening volume slider</string>
+    <string name="widget_button_desc">Open System Volume Slider</string>
+    <string name="volume_percent_format">%1$d%%</string>
+    <string name="widget_content_desc">Volume %1$s, tap to open slider</string>
+
+    <!-- Haptic feedback setting -->
+    <string name="haptics_setting_title">Haptic Feedback</string>
+    <string name="haptics_setting_desc">Vibrate on tap, slider adjustment, and boundary reach</string>
+
+    <!-- Setup instructions -->
     <string name="how_to_use_title">Setup &amp; Usage Instructions</string>
     <string name="android_13_instructions_title">Android 13 and Newer</string>
     <string name="android_13_instructions_desc">Tap the "Add Tile to Quick Settings" button above, then confirm the prompt.</string>

@@ -7,10 +7,12 @@ import android.content.IntentFilter
 import android.database.ContentObserver
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.buttonless.app.data.model.RingerMode
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -39,8 +41,48 @@ class SystemVolumeRepository(
         return audioManager?.getStreamVolume(streamType) ?: 0
     }
 
+    override fun getStreamMinVolume(streamType: Int): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            audioManager?.getStreamMinVolume(streamType) ?: 0
+        } else {
+            0
+        }
+    }
+
     override fun getStreamMaxVolume(streamType: Int): Int {
         return audioManager?.getStreamMaxVolume(streamType) ?: 0
+    }
+
+    override fun setStreamVolume(streamType: Int, volume: Int) {
+        val min = getStreamMinVolume(streamType)
+        val max = getStreamMaxVolume(streamType)
+        val clamped = volume.coerceIn(min, max)
+        audioManager?.setStreamVolume(streamType, clamped, 0)
+    }
+
+    override fun isStreamMuted(streamType: Int): Boolean {
+        return audioManager?.isStreamMute(streamType) ?: (getStreamVolume(streamType) == 0)
+    }
+
+    override fun toggleMuteMedia(): Boolean {
+        val manager = audioManager ?: return false
+        val wasMuted = isStreamMuted(AudioManager.STREAM_MUSIC)
+        val direction = if (wasMuted) AudioManager.ADJUST_UNMUTE else AudioManager.ADJUST_MUTE
+        manager.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
+        return isStreamMuted(AudioManager.STREAM_MUSIC)
+    }
+
+    override fun getRingerMode(): RingerMode {
+        val mode = audioManager?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
+        return RingerMode.fromModeInt(mode)
+    }
+
+    override fun setRingerMode(mode: RingerMode) {
+        try {
+            audioManager?.ringerMode = mode.modeInt
+        } catch (_: SecurityException) {
+            // Setting silent mode without DND permission on certain OEMs may throw SecurityException
+        }
     }
 
     override fun observeVolume(streamType: Int): Flow<Int> = callbackFlow {
@@ -92,6 +134,40 @@ class SystemVolumeRepository(
                     context.unregisterReceiver(volumeReceiver)
                 } catch (_: IllegalArgumentException) {
                     // Receiver not registered or already unregistered
+                }
+            }
+        }
+    }.distinctUntilChanged()
+
+    override fun observeRingerMode(): Flow<RingerMode> = callbackFlow {
+        trySend(getRingerMode())
+
+        val ringerReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                trySend(getRingerMode())
+            }
+        }
+
+        var isReceiverRegistered = false
+        try {
+            val filter = IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION)
+            ContextCompat.registerReceiver(
+                context,
+                ringerReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            isReceiverRegistered = true
+        } catch (_: Exception) {
+            // Registration fallback
+        }
+
+        awaitClose {
+            if (isReceiverRegistered) {
+                try {
+                    context.unregisterReceiver(ringerReceiver)
+                } catch (_: IllegalArgumentException) {
+                    // Ignore unregistration failure
                 }
             }
         }

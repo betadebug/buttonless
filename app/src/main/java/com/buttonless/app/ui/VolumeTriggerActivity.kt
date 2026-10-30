@@ -5,10 +5,13 @@ import android.os.Build
 import android.os.Bundle
 import com.buttonless.app.data.repository.SystemVolumeRepository
 import com.buttonless.app.data.repository.VolumeRepository
+import com.buttonless.app.haptics.HapticsManager
+import com.buttonless.app.haptics.SystemHapticsManager
+import com.buttonless.app.widget.VolumeWidgetProvider
 
 /**
  * Invisible, transient activity that collapses the notification shade,
- * triggers the system floating volume panel, and immediately finishes.
+ * triggers the system floating volume panel, emits tactile feedback, and immediately finishes.
  */
 class VolumeTriggerActivity : Activity() {
 
@@ -16,11 +19,17 @@ class VolumeTriggerActivity : Activity() {
         SystemVolumeRepository(applicationContext)
     }
 
+    private val hapticsManager: HapticsManager by lazy {
+        SystemHapticsManager(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         disableWindowTransitions()
 
+        hapticsManager.performClick()
         volumeRepository.showVolumePanel()
+        VolumeWidgetProvider.updateAllWidgets(applicationContext)
 
         finish()
         disableWindowTransitions()

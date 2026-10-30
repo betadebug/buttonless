@@ -7,4 +7,10 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 1x1 Home Screen Widget Colors -->
+    <color name="widget_background">#6750A4</color>
+    <color name="widget_icon_tint">#FFFFFFFF</color>
+    <color name="widget_text_color">#FFFFFFFF</color>
+    <color name="widget_stroke_color">#26FFFFFF</color>
 </resources>
