@@ -3,6 +3,16 @@
 
     <style name="Theme.Buttonless" parent="android:Theme.Material.Light.NoActionBar" />
 
+    <!-- Splash screen theme using AndroidX Core Splashscreen API -->
+    <style name="Theme.Buttonless.Starting" parent="Theme.SplashScreen">
+        <!-- Set the splash screen background -->
+        <item name="windowSplashScreenBackground">@color/white</item>
+        <!-- Center icon drawable -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_screen</item>
+        <!-- Post splash screen theme applied when initialization completes -->
+        <item name="postSplashScreenTheme">@style/Theme.Buttonless</item>
+    </style>
+
     <style name="Theme.Buttonless.Transparent" parent="android:Theme.Translucent.NoTitleBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>

@@ -4,19 +4,25 @@ import android.media.AudioManager
 import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.buttonless.app.data.repository.VolumeRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * ViewModel managing UI state and presentation logic for the Main screen.
  * Does not hold any Context or View references.
  */
 class MainViewModel(
-    private val volumeRepository: VolumeRepository
+    private val volumeRepository: VolumeRepository,
+    coroutineScope: CoroutineScope? = null
 ) : ViewModel() {
+
+    private val scope: CoroutineScope = coroutineScope ?: viewModelScope
 
     private val _uiState = MutableStateFlow(
         MainUiState(
@@ -27,6 +33,22 @@ class MainViewModel(
 
     init {
         refreshVolumeState()
+        observeVolumeChanges()
+    }
+
+    private fun observeVolumeChanges() {
+        scope.launch {
+            volumeRepository.observeVolume(AudioManager.STREAM_MUSIC)
+                .collect { currentVolume ->
+                    val max = volumeRepository.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                    _uiState.update {
+                        it.copy(
+                            mediaVolume = currentVolume,
+                            maxMediaVolume = if (max > 0) max else it.maxMediaVolume
+                        )
+                    }
+                }
+        }
     }
 
     fun refreshVolumeState() {
