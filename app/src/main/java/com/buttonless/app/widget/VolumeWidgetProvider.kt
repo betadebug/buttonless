@@ -20,11 +20,26 @@ import com.buttonless.app.ui.VolumeTriggerActivity
  */
 class VolumeWidgetProvider : AppWidgetProvider() {
 
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        VolumeObserverManager.startObserving(context)
+        VolumeWidgetJobService.schedule(context)
+        updateAllWidgets(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        VolumeObserverManager.stopObserving(context)
+        VolumeWidgetJobService.cancel(context)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        VolumeObserverManager.startObserving(context)
+        VolumeWidgetJobService.schedule(context)
         val repository = repositoryProvider(context)
         for (appWidgetId in appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId, repository)
@@ -37,7 +52,10 @@ class VolumeWidgetProvider : AppWidgetProvider() {
             "android.media.VOLUME_CHANGED_ACTION",
             "android.media.STREAM_MUTE_CHANGED_ACTION",
             AudioManager.RINGER_MODE_CHANGED_ACTION,
-            Intent.ACTION_BOOT_COMPLETED -> {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_USER_PRESENT -> {
+                VolumeObserverManager.startObserving(context)
+                VolumeWidgetJobService.schedule(context)
                 updateAllWidgets(context)
             }
         }

@@ -1,5 +1,7 @@
 package com.buttonless.app
 
+import com.buttonless.app.data.model.AudioStreamType
+import com.buttonless.app.data.model.RingerMode
 import com.buttonless.app.data.repository.VolumeRepository
 import com.buttonless.app.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -16,8 +18,12 @@ class MainViewModelTest {
     private class FakeVolumeRepository : VolumeRepository {
         var panelShown = false
         var currentVolume = 7
+        var minVolume = 0
         var maxVolume = 15
+        var isMuted = false
+        var currentRingerMode = RingerMode.NORMAL
         val volumeFlow = MutableStateFlow(currentVolume)
+        val ringerFlow = MutableStateFlow(currentRingerMode)
 
         override fun showVolumePanel() {
             panelShown = true
@@ -25,14 +31,37 @@ class MainViewModelTest {
 
         override fun getStreamVolume(streamType: Int): Int = currentVolume
 
+        override fun getStreamMinVolume(streamType: Int): Int = minVolume
+
         override fun getStreamMaxVolume(streamType: Int): Int = maxVolume
 
+        override fun setStreamVolume(streamType: Int, volume: Int) {
+            currentVolume = volume
+            volumeFlow.value = volume
+        }
+
+        override fun isStreamMuted(streamType: Int): Boolean = isMuted
+
+        override fun toggleMuteMedia(): Boolean {
+            isMuted = !isMuted
+            return isMuted
+        }
+
+        override fun getRingerMode(): RingerMode = currentRingerMode
+
+        override fun setRingerMode(mode: RingerMode) {
+            currentRingerMode = mode
+            ringerFlow.value = mode
+        }
+
         override fun observeVolume(streamType: Int): Flow<Int> = volumeFlow
+
+        override fun observeRingerMode(): Flow<RingerMode> = ringerFlow
     }
 
     private fun createViewModel(repo: FakeVolumeRepository): MainViewModel {
         val testScope = CoroutineScope(Dispatchers.Unconfined)
-        return MainViewModel(repo, testScope)
+        return MainViewModel(volumeRepository = repo, coroutineScope = testScope)
     }
 
     @Test
@@ -40,9 +69,9 @@ class MainViewModelTest {
         val fakeRepo = FakeVolumeRepository()
         val viewModel = createViewModel(fakeRepo)
 
-        val state = viewModel.uiState.value
-        assertEquals(7, state.mediaVolume)
-        assertEquals(15, state.maxMediaVolume)
+        val mediaStream = viewModel.uiState.value.streams.first { it.streamType == AudioStreamType.MEDIA }
+        assertEquals(7, mediaStream.currentVolume)
+        assertEquals(15, mediaStream.maxVolume)
     }
 
     @Test
@@ -60,13 +89,16 @@ class MainViewModelTest {
         val fakeRepo = FakeVolumeRepository()
         val viewModel = createViewModel(fakeRepo)
 
-        assertEquals(7, viewModel.uiState.value.mediaVolume)
+        val initialMedia = viewModel.uiState.value.streams.first { it.streamType == AudioStreamType.MEDIA }
+        assertEquals(7, initialMedia.currentVolume)
 
         fakeRepo.volumeFlow.value = 12
-        assertEquals(12, viewModel.uiState.value.mediaVolume)
+        val updatedMedia12 = viewModel.uiState.value.streams.first { it.streamType == AudioStreamType.MEDIA }
+        assertEquals(12, updatedMedia12.currentVolume)
 
         fakeRepo.volumeFlow.value = 3
-        assertEquals(3, viewModel.uiState.value.mediaVolume)
+        val updatedMedia3 = viewModel.uiState.value.streams.first { it.streamType == AudioStreamType.MEDIA }
+        assertEquals(3, updatedMedia3.currentVolume)
     }
 
     @Test

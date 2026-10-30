@@ -3,8 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
+        android:name=".ButtonlessApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -60,12 +62,20 @@
                 <action android:name="android.media.VOLUME_CHANGED_ACTION" />
                 <action android:name="android.media.STREAM_MUTE_CHANGED_ACTION" />
                 <action android:name="android.media.RINGER_MODE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_PRESENT" />
             </intent-filter>
 
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_volume_info" />
         </receiver>
+
+        <!-- JobService for background volume/settings change triggers -->
+        <service
+            android:name=".widget.VolumeWidgetJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
 
         <!-- Quick Settings Volume Tile Service -->
         <service

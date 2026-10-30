@@ -13,6 +13,7 @@ import com.buttonless.app.data.repository.VolumeRepository
 import com.buttonless.app.haptics.HapticsManager
 import com.buttonless.app.haptics.SystemHapticsManager
 import com.buttonless.app.ui.VolumeTriggerActivity
+import com.buttonless.app.widget.VolumeWidgetProvider
 
 /**
  * Quick Settings Tile service for volume control.
@@ -32,6 +33,7 @@ class VolumeTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         updateTileState()
+        VolumeWidgetProvider.updateAllWidgets(applicationContext)
     }
 
     override fun onClick() {
