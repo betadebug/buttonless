@@ -13,8 +13,8 @@ android {
         applicationId = "com.buttonless.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 4
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -23,7 +23,9 @@ android {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+            ndk {
+                debugSymbolLevel = "FULL"
             }
         }
     }
@@ -34,6 +36,8 @@ android {
     buildFeatures {
         compose = true
     }
+    buildToolsVersion = "37.0.0"
+    ndkVersion = "30.0.16248370"
 }
 
 dependencies {

@@ -1,12 +1,63 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Project-specific R8 keep rules for Buttonless
+# AGP combines all keep rule files in src/main/keepRules to pass to R8.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# --- Preserve Kotlin & Compose Metadata and Attributes ---
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# --- Jetpack ViewModel & Lifecycle ---
+-keepclassmembers public class * extends androidx.lifecycle.ViewModel {
+    public <init>(...);
+}
+
+-keepclassmembers class * extends androidx.lifecycle.ViewModelProvider$Factory {
+    public *;
+}
+
+# --- UI State & Data Models ---
+# Preserve models for Compose runtime state comparison and stability
+-keep class com.buttonless.app.data.model.** { *; }
+-keep class com.buttonless.app.ui.viewmodel.MainUiState { *; }
+
+# --- App Components & Services ---
+-keep public class com.buttonless.app.ButtonlessApp {
+    public *;
+}
+
+-keep public class com.buttonless.app.MainActivity {
+    public *;
+}
+
+-keep public class com.buttonless.app.ui.VolumeTriggerActivity {
+    public *;
+}
+
+-keep public class com.buttonless.app.ui.MuteToggleActivity {
+    public *;
+}
+
+-keep public class com.buttonless.app.widget.VolumeWidgetProvider {
+    public *;
+}
+
+-keep public class com.buttonless.app.widget.VolumeWidgetJobService {
+    public *;
+}
+
+-keep public class com.buttonless.app.service.VolumeTileService {
+    public *;
+}
+
+# --- RemoteViews Resource IDs ---
+# Prevent R8 / resource optimization from stripping or inlining RemoteViews IDs used by Home Screen widgets
+-keepclassmembers class com.buttonless.app.R$layout {
+    public static final int widget_volume_1x1;
+    public static final int widget_volume_2x1;
+}
+
+-keepclassmembers class com.buttonless.app.R$id {
+    public static final int widget_root;
+    public static final int widget_container;
+    public static final int widget_icon;
+    public static final int widget_text;
+    public static final int widget_percent;
+}
